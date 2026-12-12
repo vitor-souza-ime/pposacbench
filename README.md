@@ -3,8 +3,6 @@
 Reproducibility-oriented benchmark software for comparing PPO and SAC in the MuJoCo Humanoid-v4 environment.
 
 - Repository: https://github.com/vitor-souza-ime/pposacbench
-- Predecessor implementation: https://github.com/vitor-souza-ime/pposac
-- Version: 1.1.0
 
 ## What is included
 
