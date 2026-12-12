@@ -1,5 +1,6 @@
 [build-system]
 requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
 
 [project]
 name = "pposacbench"
@@ -17,7 +18,7 @@ dependencies = [
   "gymnasium[mujoco]==0.29.1",
   "mujoco==2.3.7",
   "stable-baselines3==2.3.2",
-  "torch>=2.1,<3.0"
+  "torch==2.2.2"
 ]
 
 [tool.setuptools.packages.find]
