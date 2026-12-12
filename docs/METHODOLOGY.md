@@ -2,40 +2,41 @@
 
 ## Research question
 
-Under a fixed Humanoid-v4 task, equal environment-interaction budgets, a shared MLP width and activation, and a common evaluation seed set, how do PPO and SAC compare in episode return, maximum forward displacement, episode duration, learning trajectory, and training wall-clock time?
+Under a fixed Humanoid-v4 task, a common interaction budget, an explicitly shared MLP width and activation, and common evaluation reset seeds, how do PPO and SAC compare in episode return, maximum forward displacement, episode duration, action-space command magnitude, learning trajectory, and wall-clock training cost?
 
-## Scope
+## Scope and provenance
 
-The benchmark is simulation-only. It does not include physical humanoid hardware, domain randomization, disturbances, terrain variation, perception, navigation, sim-to-real transfer, or defense-specific operational scenarios. Conclusions must remain within the Humanoid-v4 task.
+The work is simulation-only. It does not test physical humanoid hardware, terrain disturbances, domain randomization, perception, navigation, sim-to-real transfer, or defense-specific operational performance. The predecessor repository contained one training run per algorithm, with no seed identifiers, episode-level CSVs, hardware record, or pinned dependencies.
 
-## Historical implementation audit
+## Audit of the predecessor
 
-The predecessor script used one run per algorithm and inherited each algorithm's Stable-Baselines3 default network architecture and activation. The original article described these as the same architecture, which was not configured explicitly. The original Python code measured X using MuJoCo `data.qpos[0]`; a pseudocode listing in the manuscript instead used `obs[0]`, which is not the torso X coordinate in the default Humanoid-v4 observation. The predecessor's evaluation callback used three deterministic episodes per checkpoint every 5,000 timesteps. No per-episode CSV, training seeds, software versions, or hardware metadata were preserved in the supplied repository.
+The original main.py instantiated both algorithms with default Stable-Baselines3 policies. Thus, the article's claim that PPO and SAC used the same network architecture was not supported: the default policy networks differ. For one-dimensional observations, Stable-Baselines3 2.3.2 uses two 64-unit layers for PPO and two 256-unit layers for SAC; the default activations also differ (Tanh for PPO and ReLU for SAC). The original callback read torso-root X through MuJoCo data.qpos[0], but set its baseline on the first post-action state rather than immediately after reset. A pseudocode listing in paper04SIGE.tex instead used obs[0], which is not world X in the default Humanoid-v4 observation. The revised benchmark corrects the coordinate baseline and documents that its displacement metric is not numerically identical by definition to the predecessor's metric.
 
 ## Revised protocol
 
-- Environment: `Humanoid-v4`, pinned through Gymnasium 0.29.1 and MuJoCo 2.3.7.
+- Environment: Humanoid-v4; pinned Gymnasium 0.29.1 and MuJoCo 2.3.7.
 - Training budget: 1,000,000 environment steps per algorithm and seed.
-- Training seeds: 0, 1, 2, 3, and 4, paired across algorithms.
-- Evaluation: deterministic actions, common reset seeds, five episodes every 50,000 training steps, and 20 final evaluation episodes.
-- Network: actor and critic/value hidden layers of 256 and 256 units, `Tanh` activation, explicitly set for both methods.
-- PPO parameters: learning rate 3e-4, rollout length 2,048, minibatch 256, 10 epochs, gamma 0.99, GAE lambda 0.95, clipping 0.2, entropy coefficient 0, value coefficient 0.5, max gradient norm 0.5.
-- SAC parameters: learning rate 3e-4, replay buffer 1,000,000, learning starts 10,000, minibatch 256, tau 0.005, gamma 0.99, train frequency 1, gradient steps 1, automatic entropy coefficient and automatic target entropy.
-- Device: CPU by default; the same device must be used for all runs in one comparison. Metadata records software versions and CUDA availability.
-
-The methods retain algorithm-specific update schedules and objectives. The shared network architecture controls one important confound but does not make all training computations identical.
+- Training seeds: 0–4, paired across PPO and SAC.
+- Evaluation: deterministic actions, common reset-seed sequence, five episodes every 50,000 steps, and 20 final episodes.
+- Actor and critic/value MLP widths: 256–256 for both algorithms; Tanh activation. PPO uses separate policy/value networks. SAC uses an actor and twin Q critics. The number and role of networks remain algorithm-specific; matching layer widths does not equalize parameter count or update computation.
+- PPO: learning rate 3e-4, n_steps 2048, batch size 256, 10 epochs, gamma 0.99, GAE lambda 0.95, clip 0.2, entropy coefficient 0, value coefficient 0.5, maximum gradient norm 0.5.
+- SAC: learning rate 3e-4, replay buffer 1,000,000, learning starts 10,000, batch size 256, tau 0.005, gamma 0.99, train frequency 1, gradient steps 1, automatic entropy coefficient and target entropy.
+- Device: CPU by default; the same device must be used for every compared run. Versions and host metadata are stored per run.
 
 ## Metrics
 
-- Episode return: sum of the environment reward over the episode.
-- Maximum forward displacement: `max(0, max_t x_t - x_0)`, where X is the torso free-joint coordinate `env.unwrapped.data.qpos[0]`, read consistently after reset and after every step. The separate `info['x_position']` value is center-of-mass X and is not mixed into this torso-root metric.
-- Episode length: number of environment steps until termination or truncation.
-- Timing: the metadata separates the full `model.learn` wall-clock interval, time spent in periodic evaluation callbacks, estimated training time excluding those callbacks, and final evaluation time; hardware and software context are saved.
+- Episode return: sum of environment rewards until termination or truncation.
+- Maximum forward displacement: max(0, max_t x_t - x_0), where x_0 is the torso free-joint X coordinate env.unwrapped.data.qpos[0] immediately after reset. This is maximum forward displacement, not path length.
+- Episode length: environment steps until termination or time-limit truncation.
+- Action-space command proxies: mean absolute action, root-mean-square action, and root-mean-square action difference between consecutive steps. These are command statistics, not physical energy or actuator work.
+- Timing: wall-clock time for model.learn, periodic evaluation time, estimated training time excluding periodic evaluations, final evaluation time, and total run time.
 
-## Statistical unit
+## Statistics and figures
 
-Episodes are first averaged within each trained policy. The independent unit for across-run inference is the training seed, not each episode. The analysis reports the mean, standard deviation, median, interquartile range, and percentile-bootstrap 95% confidence interval across seed-level means. Paired SAC-minus-PPO differences are computed on matching training seeds.
+Episodes are first averaged within each trained policy. Training seeds are the independent units for across-run statistics. The analysis reports seed-level values, mean, standard deviation, median, quartiles, percentile-bootstrap 95% confidence intervals, and paired SAC-minus-PPO differences. Learning-curve confidence intervals are calculated across seed-level means at each checkpoint. The reward learning-curve AUC is normalized over the observed checkpoint interval; no unobserved zero-return point is inserted before the first checkpoint.
+
+The expanded figure generator creates learning curves, final seed distributions, training wall-clock comparisons, observed-interval learning-curve AUC, episode termination/truncation rates, action-command magnitude, reward/displacement scatter, reward/time trade-off, and paired-seed differences. These plots are generated only from actual experiment CSVs. Unit tests use synthetic fixtures solely to test the analysis and plotting functions; they are not scientific results.
 
 ## Results status
 
-The new multi-seed protocol and code are provided for execution, but no new full training runs were performed during preparation of this repository because the current authoring runtime did not contain Gymnasium, MuJoCo, or Stable-Baselines3. Only static checks and metric unit tests can be performed here. The old aggregate values remain labelled as historical single-run results.
+The historical single-run values are preserved separately. No new full PPO/SAC training run is claimed in this repository update. New replicated results must be generated by running all ten planned training jobs and then regenerating the figures and tables.

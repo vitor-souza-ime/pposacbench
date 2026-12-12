@@ -1,12 +1,10 @@
 # Changelog
 
-## 1.0.0 – Reproducibility-focused redesign
+## 1.1.0
 
-- Reorganized the predecessor PPO/SAC script into a configurable benchmark package.
-- Pinned Gymnasium, MuJoCo, and Stable-Baselines3 versions for the Humanoid-v4 protocol.
-- Explicitly matched the PPO and SAC MLP widths and activation function.
-- Added paired training seeds, common deterministic evaluation seeds, and episode-level CSV logging.
-- Corrected the distance-metric documentation: the benchmark consistently reads torso-root X from MuJoCo `qpos[0]`; it does not interpret `obs[0]` as world X or mix torso-root X with center-of-mass `info["x_position"]`.
-- Added run metadata, timing decomposition, failure status capture, seed-level statistics, bootstrap confidence intervals, and paired differences.
-- Added unit tests, a Gymnasium smoke test, analysis scripts, and English-language figures.
-- Preserved predecessor aggregates separately as legacy single-run observations; no new full training runs are claimed in this release.
+- Added action-space command magnitude and variation proxies with explicit non-energy interpretation.
+- Added paired-seed analysis, learning-curve bootstrap intervals, normalized observed-interval AUC, and expanded English figures.
+- Added strict complete-run checking before manuscript-grade analysis.
+- Corrected documentation of the predecessor's displacement baseline and original default-network mismatch.
+- Added complete-run metadata and separated periodic evaluation overhead from estimated training time.
+- Clarified that no new full PPO/SAC training runs are included in this update.

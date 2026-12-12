@@ -1,148 +1,82 @@
-# PPO-SAC Benchmark for Humanoid-v4
+# PPO-SAC Benchmark for Gymnasium Humanoid-v4
 
-A reproducibility-oriented benchmark framework for comparing Proximal Policy Optimization (PPO) and Soft Actor-Critic (SAC) on Gymnasium's `Humanoid-v4` MuJoCo environment.
+Reproducibility-oriented benchmark software for comparing PPO and SAC in the MuJoCo Humanoid-v4 environment.
 
-**Repository:** https://github.com/vitor-souza-ime/pposacbench  
-**Predecessor implementation:** https://github.com/vitor-souza-ime/pposac
+- Repository: https://github.com/vitor-souza-ime/pposacbench
+- Predecessor implementation: https://github.com/vitor-souza-ime/pposac
+- Version: 1.1.0
 
-## What this repository contains
+## What is included
 
-- An explicit, shared neural-network architecture for PPO and SAC (two hidden layers of 256 units, `Tanh` activation).
-- A five-seed paired training protocol by default (`0`–`4`), with one million environment steps per run.
-- Deterministic evaluation using the same reset-seed sequence for both algorithms.
-- Episode-level CSV logs for reward, maximum forward displacement, episode length, termination flags, and evaluation seeds.
-- Per-run metadata containing library versions, requested device, hardware platform, hyperparameters, learning-call wall time, checkpoint-evaluation time, estimated training time excluding periodic evaluation, and final-evaluation time.
-- Analysis scripts that aggregate episodes within each training seed before computing across-seed statistics and bootstrap confidence intervals.
-- English-language figures generated from replicated experiment CSVs.
-- A separately identified legacy result set transcribed from the predecessor manuscript. These values are exploratory, single-run results and are not pooled with future replicated runs.
+- Explicit shared MLP layer widths (256–256) and Tanh activation for PPO and SAC.
+- Five paired training seeds (0–4), 1,000,000 environment steps per run.
+- Common deterministic evaluation seeds across algorithms and checkpoints.
+- Five evaluation episodes every 50,000 steps and 20 final evaluation episodes.
+- Episode-level CSV records for return, maximum forward displacement, episode length, termination/truncation, and action-space command statistics.
+- Per-run metadata with software versions, device, host information, training/evaluation wall-clock times, and hyperparameters.
+- Seed-level statistics, paired differences, bootstrap intervals, learning-curve AUC, and an expanded set of English-language figures.
+- A separate legacy-results dataset, not mixed with new replicated runs.
 
-## Important distinction: legacy results vs. replicated benchmark
+## Historical values are not new results
 
-The original manuscript reports the following means after one million training timesteps:
-
-| Algorithm | Reported mean return | Reported maximum forward displacement | Reported training time |
-|---|---:|---:|---:|
-| PPO | 543.6 | 0.94 m | 46.3 min |
-| SAC | 2472.1 | 4.37 m | 721.7 min |
-
-These are historical, single-training-run figures. The predecessor repository did not include episode-level raw CSV files, multiple training seeds, hardware metadata, or enough information to calculate uncertainty. The figures are retained in `data/legacy/` and `figures/` with this limitation stated explicitly. They are not results from the new multi-seed protocol.
+The predecessor manuscript reported one training run per algorithm: PPO return 543.6, displacement 0.94 m, training time 46.3 min; SAC return 2472.1, displacement 4.37 m, training time 721.7 min. These figures have no episode-level raw data, no independent seeds, and no hardware/software manifest. The new protocol has not yet been fully executed. The legacy values must not be pooled with future replicated results.
 
 ## Environment and metric definition
 
-The benchmark pins Gymnasium 0.29.1 and `Humanoid-v4`. In this version, the default observation omits the torso's world X/Y coordinates. Therefore, the implementation does **not** use `obs[0]` as an X coordinate. It reads the torso free-joint X coordinate consistently from `env.unwrapped.data.qpos[0]` after reset and after every action. This preserves the predecessor's metric. The environment's `info["x_position"]` is a center-of-mass coordinate and is therefore not mixed with torso-root X. Maximum forward displacement is:
+Pinned environment: Gymnasium 0.29.1, MuJoCo 2.3.7, Stable-Baselines3 2.3.2. The default Humanoid-v4 observation has shape (376,); the action space has shape (17,). The observation omits world X/Y, so the benchmark reads torso-root X from env.unwrapped.data.qpos[0]. The metric is max(0, max_t x_t - x_0), where x_0 is read immediately after reset. It is maximum forward displacement, not path length. The old callback set its baseline on the first post-action step, so historical and revised displacement values are not strictly identical by definition.
 
-\[
-D = \max\left(0, \max_t x_t - x_0\right).
-\]
+Action-command metrics summarize values in the environment action space; they are not physical energy measurements or actuator-work estimates.
 
-Episode return is the sum of rewards until termination or truncation. Episode length is the number of environment steps. The environment's Humanoid-v4 documentation notes that its `contact_cost` term is always zero because of an environment bug; this is documented in the manuscript and is not interpreted as a measured zero-contact physical result.
-
-## Installation
+## Install
 
 Python 3.10–3.12 is recommended.
 
-```bash
-git clone https://github.com/vitor-souza-ime/pposacbench.git
-cd pposacbench
-python -m venv .venv
-# Windows PowerShell: .venv\Scripts\Activate.ps1
-# Linux/macOS: source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-python -m pip install -e .
-```
+    git clone https://github.com/vitor-souza-ime/pposacbench.git
+    cd pposacbench
+    python -m venv .venv
+    # Windows: .venv\Scripts\Activate.ps1
+    # Linux/macOS: source .venv/bin/activate
+    python -m pip install --upgrade pip
+    python -m pip install -r requirements.txt
+    python -m pip install -e .
 
-## Quick environment check
+## Smoke test
 
-```bash
-python scripts/smoke_test.py
-```
+    python scripts/smoke_test.py
+    pytest -q
 
-Expected checks: `Humanoid-v4`, observation shape `(376,)`, action shape `(17,)`, the MuJoCo torso-root X coordinate, and the separate center-of-mass `x_position` information field. If this fails, do not run the benchmark until the pinned environment is installed correctly.
+Unit tests and smoke tests verify software components; they are not full training experiments.
 
-## Run the benchmark
+## Run the complete experiment
 
-The default experiment is five training seeds for each algorithm, one million timesteps per run, evaluation every 50,000 timesteps, five episodes at each checkpoint, and 20 episodes for each final policy evaluation.
+    python scripts/run_benchmark.py --device cpu
 
-```bash
-python scripts/run_benchmark.py
-```
+This runs ten jobs: PPO and SAC for seeds 0, 1, 2, 3, and 4. Use the same device and software stack for all runs. Each run writes its own metadata, model, checkpoint CSV, and final-evaluation CSV under results/replicated/.
 
-To run a small software smoke test (not a publishable experiment):
+A short execution such as --seeds 0 --algorithms ppo --timesteps 2000 is only a software smoke test. Do not report it as an experiment.
 
-```bash
-python scripts/run_benchmark.py --seeds 0 --algorithms ppo --timesteps 2000
-```
+## Analyze and generate figures
 
-A short smoke test only verifies the execution path; do not report it as a scientific result.
+After all ten runs are complete:
 
-To select a device explicitly:
+    python scripts/analyze_results.py
 
-```bash
-python scripts/run_benchmark.py --device cpu
-```
+The script checks that all expected runs are completed. It stops if any are missing. The --allow-incomplete flag is for debugging only and must not be used to produce manuscript results.
 
-Use the same device and software stack for every PPO and SAC run in a comparison. The selected device and available CUDA device are recorded in `metadata.json`.
+Outputs include per-seed metrics, algorithm summaries, paired differences, learning-curve summaries, AUC, run metadata, a manifest, and figures listed in docs/FIGURE_CATALOG.md. All figure text is in English.
 
-## Analyze results
+## Statistical reporting
 
-After all planned runs finish:
+Episodes are averaged within each policy; training seeds are the independent statistical units. Report every seed-level value, mean, standard deviation, and percentile-bootstrap 95% interval. Five seeds provide limited precision; do not use interval overlap as a significance test. The normalized AUC covers only the observed checkpoint interval, without inserting an unobserved initial zero.
 
-```bash
-python scripts/analyze_results.py
-```
+## Reproducibility rules
 
-The script writes:
-
-- `results/analysis/final_metrics_by_seed.csv`
-- `results/analysis/summary_by_algorithm.csv`
-- `results/analysis/paired_differences.csv`
-- `results/analysis/all_checkpoint_evaluations.csv`
-- `results/analysis/figures/*.png`
-
-The analysis first averages final evaluation episodes within each training seed. The reported across-run summaries then use independent training-seed means as the statistical units. Percentile bootstrap 95% confidence intervals are calculated across training seeds. Paired differences are calculated only for matching seed identifiers. With five seeds, intervals should still be interpreted cautiously; no claim of statistical significance is made solely from interval overlap.
-
-## Directory structure
-
-```text
-pposacbench/
-├── configs/benchmark.json
-├── data/legacy/legacy_single_run_summary.csv
-├── docs/
-├── figures/
-├── scripts/
-├── src/pposacbench/
-├── tests/
-├── requirements.txt
-└── README.md
-```
-
-## Manuscripts
-
-The anonymized Portuguese and English DOCX manuscripts are supplied separately from this code repository. They are not committed here to preserve double-blind review.
-
-## Tests
-
-```bash
-pytest -q
-```
-
-The included unit tests validate metric calculations, seed-level aggregation, and paired differences. They do not replace a MuJoCo runtime smoke test or full training runs.
-
-## Reproducibility and reporting rules
-
-1. Do not mix legacy results with new replicated runs.
-2. Do not omit failed runs; report failures and reasons.
-3. Keep the same training seed set, evaluation seeds, environment version, network architecture, and device across algorithms.
-4. Report the separated timing fields from each run's metadata; do not infer training time from timesteps.
-5. Report all seed-level values, not only the best seed.
-6. Do not claim sim-to-real transfer, hardware validation, operational readiness, or defense performance: this benchmark is simulation-only.
-7. Keep raw CSV files and metadata with the submitted artifact.
-
-## Citation
-
-If you use the benchmark software, cite the manuscript associated with this repository and the Stable-Baselines3, Gymnasium, and MuJoCo references listed in the manuscript.
+1. Do not mix legacy values with new replicated data.
+2. Do not omit failed seeds silently.
+3. Keep environment version, network architecture, evaluation seeds, and device fixed across compared runs.
+4. Keep all per-run metadata and CSVs with the final manuscript.
+5. Do not claim hardware validation, sim-to-real transfer, defense readiness, or physical energy measurements.
 
 ## License
 
-MIT. See `LICENSE`.
+MIT. See LICENSE.
