@@ -1,7 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="300" viewBox="0 0 1100 300">
-<rect width="1100" height="300" fill="white"/>
-<g fill="white" stroke="#222" stroke-width="2"><rect x="20" y="95" width="175" height="90" rx="12"/><rect x="240" y="95" width="175" height="90" rx="12"/><rect x="460" y="95" width="175" height="90" rx="12"/><rect x="680" y="95" width="175" height="90" rx="12"/><rect x="900" y="95" width="175" height="90" rx="12"/></g>
-<g stroke="#222" stroke-width="2" fill="none"><path d="M195 140 H232 M225 133 L232 140 L225 147"/><path d="M415 140 H452 M445 133 L452 140 L445 147"/><path d="M635 140 H672 M665 133 L672 140 L665 147"/><path d="M855 140 H892 M885 133 L892 140 L885 147"/></g>
-<g font-family="Arial, sans-serif" font-size="19" text-anchor="middle" fill="#111"><text x="107" y="128">Fixed configuration</text><text x="107" y="153">&amp; training seeds</text><text x="327" y="128">PPO / SAC</text><text x="327" y="153">training runs</text><text x="547" y="128">Common deterministic</text><text x="547" y="153">evaluation seeds</text><text x="767" y="128">Episode-level CSV</text><text x="767" y="153">&amp; run metadata</text><text x="987" y="128">Seed-level statistics</text><text x="987" y="153">&amp; figures</text></g>
-<text x="550" y="245" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#111">Same environment version, network width, activation, device, and evaluation seed set</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="320" viewBox="0 0 1100 320">
+<rect width="1100" height="320" fill="white"/>
+<g fill="white" stroke="#222" stroke-width="2">
+<rect x="20" y="80" width="180" height="100" rx="12"/>
+<rect x="240" y="80" width="180" height="100" rx="12"/>
+<rect x="460" y="80" width="180" height="100" rx="12"/>
+<rect x="680" y="80" width="180" height="100" rx="12"/>
+<rect x="900" y="80" width="180" height="100" rx="12"/>
+</g>
+<g stroke="#222" stroke-width="2" fill="none">
+<path d="M200 130 H232 M225 123 L232 130 L225 137"/>
+<path d="M420 130 H452 M445 123 L452 130 L445 137"/>
+<path d="M640 130 H672 M665 123 L672 130 L665 137"/>
+<path d="M860 130 H892 M885 123 L892 130 L885 137"/>
+</g>
+<g font-family="Arial, sans-serif" font-size="18" text-anchor="middle" fill="#111">
+<text x="110" y="115">Fixed configuration</text><text x="110" y="143">&amp; paired seeds</text>
+<text x="330" y="115">PPO / SAC</text><text x="330" y="143">training runs</text>
+<text x="550" y="115">Common deterministic</text><text x="550" y="143">evaluation</text>
+<text x="770" y="115">Episode-level CSV</text><text x="770" y="143">&amp; run metadata</text>
+<text x="990" y="115">Seed-level statistics</text><text x="990" y="143">&amp; figures</text>
+</g>
+<text x="550" y="235" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#111">Matched interaction budget: 1,001,472 steps per algorithm and seed</text>
+<text x="550" y="267" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" fill="#111">All ten planned runs must complete before manuscript-grade analysis</text>
 </svg>
