@@ -1,21 +1,35 @@
 import pandas as pd
-from pposacbench.statistics import summarize_final_evaluations, summarize_paired_differences
+import pytest
+from pposacbench.statistics import summarize_final_evaluations, summarize_paired_differences, summarize_learning_curves, compute_learning_curve_auc
 
 
-def test_statistics_use_training_seed_as_unit():
-    frame = pd.DataFrame([
-        {"algorithm": "PPO", "training_seed": 0, "episode_reward": 10, "max_forward_displacement_m": 1, "episode_length_steps": 100},
-        {"algorithm": "PPO", "training_seed": 0, "episode_reward": 12, "max_forward_displacement_m": 3, "episode_length_steps": 120},
-        {"algorithm": "PPO", "training_seed": 1, "episode_reward": 20, "max_forward_displacement_m": 2, "episode_length_steps": 200},
-        {"algorithm": "SAC", "training_seed": 0, "episode_reward": 15, "max_forward_displacement_m": 2, "episode_length_steps": 150},
-        {"algorithm": "SAC", "training_seed": 0, "episode_reward": 17, "max_forward_displacement_m": 4, "episode_length_steps": 170},
-        {"algorithm": "SAC", "training_seed": 1, "episode_reward": 25, "max_forward_displacement_m": 3, "episode_length_steps": 250},
-    ])
-    per_seed, summary = summarize_final_evaluations(frame)
-    ppo_seed0 = per_seed[(per_seed.algorithm == "PPO") & (per_seed.training_seed == 0)].iloc[0]
-    assert ppo_seed0.episode_reward == 11
-    assert ppo_seed0.max_forward_displacement_m == 2
+def _frame():
+    rows = []
+    for alg, offset in [("PPO", 0.0), ("SAC", 5.0)]:
+        for seed in [0, 1]:
+            for ep in [0, 1]:
+                rows.append({"algorithm": alg, "training_seed": seed, "episode_index": ep,
+                    "episode_reward": 10 + seed + offset + ep, "max_forward_displacement_m": 1 + seed + ep,
+                    "episode_length_steps": 100 + 10*seed + ep, "mean_abs_action": 0.2,
+                    "rms_action": 0.3, "mean_action_delta_rms": 0.1,
+                    "terminated": ep == 0, "truncated": ep == 1})
+    return pd.DataFrame(rows)
+
+
+def test_statistics_aggregate_episodes_within_seed():
+    per_seed, summary = summarize_final_evaluations(_frame())
+    ppo0 = per_seed[(per_seed.algorithm == "PPO") & (per_seed.training_seed == 0)].iloc[0]
+    assert ppo0.episode_reward == pytest.approx(10.5)
     assert set(summary.n_training_seeds) == {2}
     paired = summarize_paired_differences(per_seed)
-    reward_diff = paired[paired.metric == "episode_reward"].iloc[0]
-    assert reward_diff.mean_paired_difference == 5
+    reward = paired[paired.metric == "episode_reward"].iloc[0]
+    assert reward.mean_paired_difference == pytest.approx(5.0)
+
+
+def test_learning_curve_summary_and_auc():
+    frame = pd.concat([_frame().assign(checkpoint_timesteps=100), _frame().assign(checkpoint_timesteps=200)], ignore_index=True)
+    curve = summarize_learning_curves(frame)
+    assert len(curve) == 12
+    auc = compute_learning_curve_auc(frame)
+    assert len(auc) == 4 * 3
+    assert (auc.observed_interval_auc_mean > 0).all()
