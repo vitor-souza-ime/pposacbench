@@ -1,0 +1,7 @@
+algorithm,metric,value,unit,training_timesteps,training_seeds,episodes_per_final_checkpoint,source,qualification
+PPO,episode_reward,543.6,return,1000000,1,3,paper04SIGE.tex and pposac/main.py,legacy single-run reported mean; no episode-level raw data supplied
+SAC,episode_reward,2472.1,return,1000000,1,3,paper04SIGE.tex and pposac/main.py,legacy single-run reported mean; no episode-level raw data supplied
+PPO,max_forward_displacement,0.94,m,1000000,1,3,paper04SIGE.tex and pposac/main.py,legacy single-run reported mean; code uses MuJoCo qpos[0]
+SAC,max_forward_displacement,4.37,m,1000000,1,3,paper04SIGE.tex and pposac/main.py,legacy single-run reported mean; code uses MuJoCo qpos[0]
+PPO,training_time,46.3,min,1000000,1,,paper04SIGE.tex,reported wall-clock time; hardware and software versions not recorded
+SAC,training_time,721.7,min,1000000,1,,paper04SIGE.tex,reported wall-clock time; hardware and software versions not recorded

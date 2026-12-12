@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+.DS_Store
+*.zip
+manuscript/
+runs/
+models/
+logs/
+results/replicated/*/seed_*/model.zip
