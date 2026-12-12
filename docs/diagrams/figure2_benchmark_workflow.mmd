@@ -1,0 +1,18 @@
+flowchart LR
+  A["1 · Fixed configuration<br/>Five paired seeds<br/>Shared environment, architecture and device"]
+  B["2 · PPO and SAC training<br/>Ten runs total<br/>1,001,472 interaction steps per run"]
+  C["3 · Deterministic evaluation<br/>Five episodes per checkpoint<br/>Twenty final episodes"]
+  D["4 · Data preservation<br/>Episode-level CSV<br/>Run metadata and saved models"]
+  E["5 · Seed-level analysis<br/>Paired differences<br/>Confidence intervals and figures"]
+  A --> B --> C --> D --> E
+
+  classDef setup fill:#EEF2FF,stroke:#6366F1,color:#1F2937,stroke-width:2px;
+  classDef training fill:#EAF2FF,stroke:#3B82F6,color:#1F2937,stroke-width:2px;
+  classDef evaluation fill:#F4F0FF,stroke:#8B5CF6,color:#1F2937,stroke-width:2px;
+  classDef data fill:#EAF8F0,stroke:#16A34A,color:#1F2937,stroke-width:2px;
+  classDef analysis fill:#F8FAFC,stroke:#64748B,color:#1F2937,stroke-width:2px;
+  class A setup;
+  class B training;
+  class C evaluation;
+  class D data;
+  class E analysis;

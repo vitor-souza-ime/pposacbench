@@ -1,0 +1,29 @@
+flowchart TB
+  ENV["Gymnasium Humanoid-v4<br/>Shared physics environment"]
+
+  subgraph PPO["PPO · on-policy"]
+    direction LR
+    P1["Policy rollout"] --> P2["Rollout batch"] --> P3["Clipped actor–critic update"]
+  end
+
+  subgraph SAC["SAC · off-policy"]
+    direction LR
+    S1["Environment transitions"] --> S2["Replay buffer"] --> S3["Stochastic actor + twin Q critics"]
+  end
+
+  ENV --> P1
+  ENV --> S1
+  P3 --> EVAL["Shared deterministic evaluation<br/>Common reset seeds"]
+  S3 --> EVAL
+  EVAL --> MET["Episode-level metrics<br/>Return · maximum displacement · duration · action-command statistics"]
+
+  classDef env fill:#EEF2FF,stroke:#6366F1,color:#1F2937,stroke-width:2px;
+  classDef ppo fill:#EAF2FF,stroke:#3B82F6,color:#1F2937,stroke-width:2px;
+  classDef sac fill:#EAF8F0,stroke:#16A34A,color:#1F2937,stroke-width:2px;
+  classDef eval fill:#F4F0FF,stroke:#8B5CF6,color:#1F2937,stroke-width:2px;
+  classDef metrics fill:#F8FAFC,stroke:#64748B,color:#1F2937,stroke-width:2px;
+  class ENV env;
+  class P1,P2,P3 ppo;
+  class S1,S2,S3 sac;
+  class EVAL eval;
+  class MET metrics;

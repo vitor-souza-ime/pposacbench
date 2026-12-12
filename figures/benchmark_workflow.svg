@@ -1,25 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="320" viewBox="0 0 1100 320">
-<rect width="1100" height="320" fill="white"/>
-<g fill="white" stroke="#222" stroke-width="2">
-<rect x="20" y="80" width="180" height="100" rx="12"/>
-<rect x="240" y="80" width="180" height="100" rx="12"/>
-<rect x="460" y="80" width="180" height="100" rx="12"/>
-<rect x="680" y="80" width="180" height="100" rx="12"/>
-<rect x="900" y="80" width="180" height="100" rx="12"/>
-</g>
-<g stroke="#222" stroke-width="2" fill="none">
-<path d="M200 130 H232 M225 123 L232 130 L225 137"/>
-<path d="M420 130 H452 M445 123 L452 130 L445 137"/>
-<path d="M640 130 H672 M665 123 L672 130 L665 137"/>
-<path d="M860 130 H892 M885 123 L892 130 L885 137"/>
-</g>
-<g font-family="Arial, sans-serif" font-size="18" text-anchor="middle" fill="#111">
-<text x="110" y="115">Fixed configuration</text><text x="110" y="143">&amp; paired seeds</text>
-<text x="330" y="115">PPO / SAC</text><text x="330" y="143">training runs</text>
-<text x="550" y="115">Common deterministic</text><text x="550" y="143">evaluation</text>
-<text x="770" y="115">Episode-level CSV</text><text x="770" y="143">&amp; run metadata</text>
-<text x="990" y="115">Seed-level statistics</text><text x="990" y="143">&amp; figures</text>
-</g>
-<text x="550" y="235" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#111">Matched interaction budget: 1,001,472 steps per algorithm and seed</text>
-<text x="550" y="267" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" fill="#111">All ten planned runs must complete before manuscript-grade analysis</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="330" viewBox="0 0 1500 330">
+<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748B"/></marker><style>.node{stroke-width:3;rx:18;ry:18}.txt{font-family:Arial,Helvetica,sans-serif;fill:#1F2937;text-anchor:middle}.main{font-size:24px;font-weight:600}.sub{font-size:20px}.edge{fill:none;stroke:#64748B;stroke-width:3;marker-end:url(#arrow)}</style></defs>
+<rect width="1500" height="330" fill="#FFFFFF"/>
+<rect class="node" x="18" y="65" width="250" height="190" fill="#EEF2FF" stroke="#6366F1"/><text class="txt main" x="143" y="112">1 · Configuration</text><text class="txt sub" x="143" y="151">Five paired seeds</text><text class="txt sub" x="143" y="182">Shared environment,</text><text class="txt sub" x="143" y="211">architecture and device</text>
+<path class="edge" d="M268 160 H310"/>
+<rect class="node" x="315" y="65" width="250" height="190" fill="#EAF2FF" stroke="#3B82F6"/><text class="txt main" x="440" y="112">2 · Training</text><text class="txt sub" x="440" y="151">PPO and SAC</text><text class="txt sub" x="440" y="182">Ten runs total</text><text class="txt sub" x="440" y="211">1,001,472 steps/run</text>
+<path class="edge" d="M565 160 H607"/>
+<rect class="node" x="612" y="65" width="250" height="190" fill="#F4F0FF" stroke="#8B5CF6"/><text class="txt main" x="737" y="112">3 · Evaluation</text><text class="txt sub" x="737" y="151">Deterministic</text><text class="txt sub" x="737" y="182">Five episodes/checkpoint</text><text class="txt sub" x="737" y="211">Twenty final episodes</text>
+<path class="edge" d="M862 160 H904"/>
+<rect class="node" x="909" y="65" width="250" height="190" fill="#EAF8F0" stroke="#16A34A"/><text class="txt main" x="1034" y="112">4 · Data</text><text class="txt sub" x="1034" y="151">Episode-level CSV</text><text class="txt sub" x="1034" y="182">Run metadata</text><text class="txt sub" x="1034" y="211">Saved models</text>
+<path class="edge" d="M1159 160 H1201"/>
+<rect class="node" x="1206" y="65" width="276" height="190" fill="#F8FAFC" stroke="#64748B"/><text class="txt main" x="1344" y="112">5 · Analysis</text><text class="txt sub" x="1344" y="151">Seed-level statistics</text><text class="txt sub" x="1344" y="182">Paired differences</text><text class="txt sub" x="1344" y="211">Confidence intervals + figures</text>
 </svg>
