@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" viewBox="0 0 720 480">
+<rect width="720" height="480" fill="white"/><text x="360" y="34" text-anchor="middle" font-family="Arial" font-size="20" fill="#111">Legacy single-run comparison: forward displacement</text>
+<g stroke="#ddd" stroke-width="1"><path d="M90 390 H660 M90 320 H660 M90 250 H660 M90 180 H660 M90 110 H660"/></g><g stroke="#111" stroke-width="1.5" fill="none"><path d="M90 70 V390 H660"/></g>
+<g font-family="Arial" font-size="15" fill="#111" text-anchor="end"><text x="80" y="395">0</text><text x="80" y="325">1</text><text x="80" y="255">2</text><text x="80" y="185">3</text><text x="80" y="115">4</text></g><g fill="#4c91c5"><rect x="205" y="324" width="130" height="66"/><rect x="430" y="84" width="130" height="306"/></g>
+<g font-family="Arial" font-size="18" fill="#111" text-anchor="middle"><text x="270" y="316">0.94 m</text><text x="495" y="76">4.37 m</text><text x="270" y="420">PPO</text><text x="495" y="420">SAC</text></g><text x="375" y="458" text-anchor="middle" font-family="Arial" font-size="14" fill="#111">Historical aggregate values; one training run per algorithm; no uncertainty estimates.</text><text x="25" y="230" text-anchor="middle" transform="rotate(-90 25 230)" font-family="Arial" font-size="16" fill="#111">Maximum forward displacement (m)</text>
+</svg>
