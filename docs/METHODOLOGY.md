@@ -15,7 +15,7 @@ The original main.py instantiated both algorithms with default Stable-Baselines3
 ## Revised protocol
 
 - Environment: Humanoid-v4; pinned Gymnasium 0.29.1 and MuJoCo 2.3.7.
-- Training budget: 1,000,000 environment steps per algorithm and seed.
+- Training budget: 1,001,472 environment steps per algorithm and seed. This is the smallest complete PPO rollout multiple above one million (489 × 2,048); SAC uses the same exact interaction count.
 - Training seeds: 0–4, paired across PPO and SAC.
 - Evaluation: deterministic actions, common reset-seed sequence, five episodes every 50,000 steps, and 20 final episodes.
 - Actor and critic/value MLP widths: 256–256 for both algorithms; Tanh activation. PPO uses separate policy/value networks. SAC uses an actor and twin Q critics. The number and role of networks remain algorithm-specific; matching layer widths does not equalize parameter count or update computation.

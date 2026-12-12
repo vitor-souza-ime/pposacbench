@@ -9,7 +9,7 @@ Reproducibility-oriented benchmark software for comparing PPO and SAC in the MuJ
 ## What is included
 
 - Explicit shared MLP layer widths (256–256) and Tanh activation for PPO and SAC.
-- Five paired training seeds (0–4), 1,000,000 environment steps per run.
+- Five paired training seeds (0–4), 1,001,472 environment steps per run. PPO uses 489 complete rollouts of 2,048 steps; SAC uses the same exact interaction count.
 - Common deterministic evaluation seeds across algorithms and checkpoints.
 - Five evaluation episodes every 50,000 steps and 20 final evaluation episodes.
 - Episode-level CSV records for return, maximum forward displacement, episode length, termination/truncation, and action-space command statistics.

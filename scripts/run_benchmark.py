@@ -9,7 +9,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seeds", nargs="+", type=int, default=[0, 1, 2, 3, 4])
     parser.add_argument("--algorithms", nargs="+", choices=["ppo", "sac"], default=["ppo", "sac"])
-    parser.add_argument("--timesteps", type=int, default=1_000_000)
+    parser.add_argument("--timesteps", type=int, default=1_001_472)
     parser.add_argument("--eval-freq", type=int, default=50_000)
     parser.add_argument("--checkpoint-eval-episodes", type=int, default=5)
     parser.add_argument("--final-eval-episodes", type=int, default=20)

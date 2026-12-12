@@ -6,7 +6,7 @@
 - Training seeds: 0, 1, 2, 3, and 4, paired across algorithms.
 - Runs: ten complete training runs in total.
 - Environment: Gymnasium Humanoid-v4 using the pinned versions in requirements.txt.
-- Training budget: 1,000,000 environment steps per run.
+- Training budget: 1,001,472 environment steps per run. PPO uses 489 complete rollouts of 2,048 steps; SAC uses the same exact interaction count.
 - Checkpoint evaluation: every 50,000 steps, five deterministic episodes.
 - Final evaluation: 20 deterministic episodes per trained policy.
 - Evaluation reset seeds: 100000 + episode_index, shared across algorithms and checkpoints.
