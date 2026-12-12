@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="500" viewBox="0 0 1200 500">
+<rect width="1200" height="500" fill="white"/>
+<g fill="white" stroke="#222" stroke-width="2">
+<rect x="35" y="65" width="320" height="270" rx="14"/>
+<rect x="440" y="65" width="320" height="270" rx="14"/>
+<rect x="845" y="65" width="320" height="270" rx="14"/>
+</g>
+<g font-family="Arial" fill="#111" text-anchor="middle">
+<text x="195" y="105" font-size="24">PPO (on-policy)</text>
+<text x="195" y="160" font-size="19">Current policy</text><text x="195" y="192" font-size="18">↓</text><text x="195" y="225" font-size="19">Rollout batch</text><text x="195" y="257" font-size="18">↓</text><text x="195" y="290" font-size="19">Clipped actor–critic update</text>
+<text x="600" y="105" font-size="24">SAC (off-policy)</text>
+<text x="600" y="160" font-size="19">Environment transitions</text><text x="600" y="192" font-size="18">↓</text><text x="600" y="225" font-size="19">Replay buffer</text><text x="600" y="257" font-size="18">↓</text><text x="600" y="290" font-size="19">Stochastic actor + twin Q critics</text>
+<text x="1005" y="105" font-size="24">Common evaluation</text>
+<text x="1005" y="160" font-size="19">Fixed reset seeds</text><text x="1005" y="192" font-size="18">↓</text><text x="1005" y="225" font-size="19">Deterministic actions</text><text x="1005" y="257" font-size="18">↓</text><text x="1005" y="290" font-size="19">Episode-level metrics</text>
+</g>
+<g stroke="#222" stroke-width="2" fill="none"><path d="M355 200 H432 M425 193 L432 200 L425 207"/><path d="M760 200 H837 M830 193 L837 200 L830 207"/></g>
+<text x="600" y="400" text-anchor="middle" font-family="Arial" font-size="18" fill="#111">Shared controls: environment version, 256–256 hidden-layer widths, Tanh activation, training budget,</text>
+<text x="600" y="430" text-anchor="middle" font-family="Arial" font-size="18" fill="#111">training-seed set, evaluation-seed set, and device.</text>
+<text x="600" y="470" text-anchor="middle" font-family="Arial" font-size="14" fill="#555">Methodological schematic; not experimental data.</text>
+</svg>

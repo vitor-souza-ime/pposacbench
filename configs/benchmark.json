@@ -1,44 +1,17 @@
 {
   "environment": "Humanoid-v4",
-  "training_timesteps_per_run": 1000000,
+  "gymnasium_version": "0.29.1",
+  "mujoco_version": "2.3.7",
+  "stable_baselines3_version": "2.3.2",
+  "training_timesteps": 1000000,
   "training_seeds": [0, 1, 2, 3, 4],
   "evaluation_frequency_timesteps": 50000,
   "checkpoint_evaluation_episodes": 5,
   "final_evaluation_episodes": 20,
   "evaluation_seed_base": 100000,
-  "device": "cpu",
-  "shared_network": {
-    "hidden_layers": [256, 256],
-    "activation": "Tanh"
-  },
-  "ppo": {
-    "learning_rate": 0.0003,
-    "n_steps": 2048,
-    "batch_size": 256,
-    "n_epochs": 10,
-    "gamma": 0.99,
-    "gae_lambda": 0.95,
-    "clip_range": 0.2,
-    "ent_coef": 0.0,
-    "vf_coef": 0.5,
-    "max_grad_norm": 0.5
-  },
-  "sac": {
-    "learning_rate": 0.0003,
-    "buffer_size": 1000000,
-    "learning_starts": 10000,
-    "batch_size": 256,
-    "tau": 0.005,
-    "gamma": 0.99,
-    "train_freq": 1,
-    "gradient_steps": 1,
-    "ent_coef": "auto",
-    "target_entropy": "auto"
-  },
-  "notes": [
-    "Run both algorithms with the same training-seed set and device.",
-    "Evaluation uses deterministic actions and the same reset seeds for both algorithms.",
-    "Aggregate episodes within each training seed before calculating across-seed statistics.",
-    "The protocol is provided for future replicated experiments; it has not been executed in the current artifact build."
-  ]
+  "hidden_layers": [256, 256],
+  "activation": "Tanh",
+  "default_device": "cpu",
+  "figures_language": "English",
+  "results_status": "full replicated experiment pending"
 }

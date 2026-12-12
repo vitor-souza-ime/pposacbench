@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="560" viewBox="0 0 900 560">
+<rect width="900" height="560" fill="white"/>
+<text x="450" y="42" text-anchor="middle" font-family="Arial" font-size="25" fill="#111">Legacy single-run comparison: training time</text>
+<g stroke="#ddd" stroke-width="1"><path d="M120 440 H820 M120 360 H820 M120 280 H820 M120 200 H820 M120 120 H820"/></g>
+<g stroke="#111" stroke-width="2" fill="none"><path d="M120 80 V440 H820"/></g>
+<g font-family="Arial" font-size="18" fill="#111" text-anchor="end"><text x="108" y="446">0</text><text x="108" y="366">200</text><text x="108" y="286">400</text><text x="108" y="206">600</text><text x="108" y="126">800</text></g>
+<g fill="#4c91c5"><rect x="250" y="421.5" width="160" height="18.5"/><rect x="540" y="151.3" width="160" height="288.7"/></g>
+<g font-family="Arial" font-size="20" fill="#111" text-anchor="middle"><text x="330" y="412">46.3 min</text><text x="620" y="141">721.7 min</text><text x="330" y="478">PPO</text><text x="620" y="478">SAC</text></g>
+<text x="450" y="530" text-anchor="middle" font-family="Arial" font-size="15" fill="#111">One historical training run per algorithm; timing includes periodic evaluation overhead.</text>
+<text x="25" y="260" text-anchor="middle" transform="rotate(-90 25 260)" font-family="Arial" font-size="18" fill="#111">Wall-clock time (minutes)</text>
+</svg>
