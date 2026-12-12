@@ -15,7 +15,7 @@
 ## Execution
 
 1. Create a clean Python 3.10–3.12 environment.
-2. Install requirements.txt, then pip install -e ..
+2. Install requirements.txt, then run pip install -e . from the repository root.
 3. Run python scripts/smoke_test.py.
 4. Record machine power settings and ensure no unrelated heavy workloads are running.
 5. Run python scripts/run_benchmark.py --device cpu (or choose one fixed supported device for all runs).
