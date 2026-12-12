@@ -1,11 +1,10 @@
-"""Deterministic, seed-controlled evaluation for Humanoid-v4."""
-
+"""Deterministic, common-seed evaluation for Humanoid-v4."""
 from __future__ import annotations
 
 import csv
 from pathlib import Path
 from typing import Any
-
+import numpy as np
 import gymnasium as gym
 
 from .config import ENV_ID, EVAL_SEED_BASE
@@ -14,65 +13,49 @@ from .metrics import episode_record
 FIELDS = [
     "algorithm", "training_seed", "checkpoint_timesteps", "episode_index",
     "episode_seed", "episode_reward", "max_forward_displacement_m",
-    "episode_length_steps", "terminated", "truncated",
+    "episode_length_steps", "mean_abs_action", "rms_action",
+    "mean_action_delta_rms", "terminated", "truncated",
 ]
 
 
 def evaluate_policy_episodes(
-    model: Any,
-    *, algorithm: str,
-    training_seed: int,
-    checkpoint_timesteps: int,
-    n_episodes: int,
-    eval_seed_base: int = EVAL_SEED_BASE,
-    env_id: str = ENV_ID,
+    model: Any, *, algorithm: str, training_seed: int,
+    checkpoint_timesteps: int, n_episodes: int,
+    eval_seed_base: int = EVAL_SEED_BASE, env_id: str = ENV_ID,
 ) -> list[dict]:
-    """Evaluate a policy on a fixed sequence of reset seeds.
-
-    The same evaluation seed sequence is reused across algorithms and training
-    seeds to make comparisons less sensitive to different initial conditions.
-    X is read consistently from MuJoCo qpos[0] both after reset and after every
-    action. This is the torso free-joint X coordinate used by the predecessor
-    implementation; it is not the center-of-mass X returned in info["x_position"].
-    """
+    """Evaluate with common reset seeds; measure torso-root X directly."""
+    if n_episodes <= 0:
+        raise ValueError("n_episodes must be positive")
     env = gym.make(env_id)
     records: list[dict] = []
     try:
         for episode_index in range(n_episodes):
             episode_seed = eval_seed_base + episode_index
-            obs, _reset_info = env.reset(seed=episode_seed)
+            obs, _ = env.reset(seed=episode_seed)
             unwrapped = env.unwrapped
             if not hasattr(unwrapped, "data") or not hasattr(unwrapped.data, "qpos"):
-                raise RuntimeError("Expected a MuJoCo environment exposing unwrapped.data.qpos")
+                raise RuntimeError("Expected MuJoCo env.unwrapped.data.qpos")
             initial_x = float(unwrapped.data.qpos[0])
             x_positions: list[float] = []
+            actions: list[np.ndarray] = []
             total_reward = 0.0
             length = 0
-            terminated = False
-            truncated = False
-
+            terminated = truncated = False
             while not (terminated or truncated):
-                action, _state = model.predict(obs, deterministic=True)
-                obs, reward, terminated, truncated, _info = env.step(action)
-                # Keep the metric internally consistent: qpos[0] is torso-root X.
-                # The default Humanoid-v4 observation excludes world X/Y, so obs[0]
-                # must never be interpreted as X. info["x_position"] is COM X.
+                action, _ = model.predict(obs, deterministic=True)
+                action_array = np.asarray(action, dtype=float).reshape(-1)
+                actions.append(action_array.copy())
+                obs, reward, terminated, truncated, _info = env.step(action_array)
                 x_positions.append(float(unwrapped.data.qpos[0]))
                 total_reward += float(reward)
                 length += 1
-
             records.append(episode_record(
-                algorithm=algorithm,
-                training_seed=training_seed,
+                algorithm=algorithm, training_seed=training_seed,
                 checkpoint_timesteps=checkpoint_timesteps,
-                episode_index=episode_index,
-                episode_seed=episode_seed,
-                episode_reward=total_reward,
-                initial_x=initial_x,
-                x_positions=x_positions,
-                episode_length=length,
-                terminated=terminated,
-                truncated=truncated,
+                episode_index=episode_index, episode_seed=episode_seed,
+                episode_reward=total_reward, initial_x=initial_x,
+                x_positions=x_positions, actions=np.vstack(actions),
+                episode_length=length, terminated=terminated, truncated=truncated,
             ))
     finally:
         env.close()
@@ -80,7 +63,6 @@ def evaluate_policy_episodes(
 
 
 def append_records(path: str | Path, records: list[dict]) -> None:
-    """Append records to a CSV, writing the header only once."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     exists = path.exists() and path.stat().st_size > 0

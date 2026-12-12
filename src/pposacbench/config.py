@@ -1,4 +1,4 @@
-"""Explicit benchmark configuration shared by the training scripts."""
+"""Pinned benchmark configuration."""
 
 ENV_ID = "Humanoid-v4"
 DEFAULT_TIMESTEPS = 1_000_000
@@ -7,9 +7,8 @@ DEFAULT_EVAL_FREQ = 50_000
 DEFAULT_CHECKPOINT_EVAL_EPISODES = 5
 DEFAULT_FINAL_EVAL_EPISODES = 20
 EVAL_SEED_BASE = 100_000
-
-# The same hidden-layer widths and activation are used for PPO and SAC.
 HIDDEN_LAYERS = (256, 256)
+ACTIVATION_NAME = "Tanh"
 
 PPO_PARAMETERS = {
     "learning_rate": 3e-4,
