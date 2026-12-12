@@ -1,3 +1,11 @@
+# PPO–SAC humanoid research
+
+The active mechanical-work and robustness study is located in [robustness/](robustness/README.md). Its full experimental workflow uses ten paired seeds, eight scenarios, and an exact common training budget. Results are accepted only when all 20 policies complete the protocol.
+
+[Full experiment workflow](https://github.com/vitor-souza-ime/pposacbench/actions/workflows/humanoid-robustness.yml)
+
+---
+
 # PPO-SAC Benchmark for Gymnasium Humanoid-v4
 
 Reproducibility-oriented benchmark software for comparing PPO and SAC in the MuJoCo Humanoid-v4 environment.

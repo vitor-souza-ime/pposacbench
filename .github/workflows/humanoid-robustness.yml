@@ -1,0 +1,103 @@
+name: Humanoid robustness full experiment
+on:
+  push:
+    paths:
+      - '.github/workflows/humanoid-robustness.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: humanoid-robustness-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  preflight:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: robustness
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install torch==2.2.2 --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install -r requirements.txt && python -m pip install -e . --no-deps
+      - run: python -m pytest -q
+      - run: python scripts/validate_installation.py
+      - name: Check all physical and perceptual scenarios
+        run: |
+          python - <<'PY'
+          import json, numpy as np
+          from humanoid_benchmark.environment import make_env
+          cfg = json.load(open('configs/benchmark.json'))
+          for scenario in cfg['scenarios']:
+              env = make_env(scenario, cfg['max_episode_steps'])
+              try:
+                  obs, _ = env.reset(seed=100000)
+                  assert np.isfinite(obs).all()
+                  for _ in range(30):
+                      obs, r, term, trunc, info = env.step(np.zeros(env.action_space.shape, dtype=env.action_space.dtype))
+                      assert np.isfinite(obs).all() and np.isfinite(r)
+                      if term or trunc: break
+                  assert env.unwrapped.get_episode_metrics()['episode_length_steps'] > 0
+                  print(scenario['name'], 'OK')
+              finally:
+                  env.close()
+          PY
+  train:
+    needs: preflight
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        algorithm: [ppo, sac]
+        seed: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    defaults:
+      run:
+        working-directory: robustness
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install torch==2.2.2 --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m pip install -r requirements.txt && python -m pip install -e . --no-deps
+      - name: Train and evaluate full protocol
+        env:
+          OMP_NUM_THREADS: '1'
+          MKL_NUM_THREADS: '1'
+        run: python -m humanoid_benchmark.training_cli --algorithm ${{ matrix.algorithm }} --seed ${{ matrix.seed }} --device cpu --config configs/benchmark.json --output-dir results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: humanoid-${{ matrix.algorithm }}-${{ matrix.seed }}
+          path: robustness/results/
+          if-no-files-found: warn
+          retention-days: 90
+  analyze:
+    needs: train
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: robustness
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: humanoid-*
+          path: robustness/results
+          merge-multiple: true
+      - run: python -m pip install numpy==1.26.4 pandas==2.2.3 scipy==1.14.1 matplotlib==3.9.2
+      - run: PYTHONPATH=src python scripts/analyze_results.py --config configs/benchmark.json --results-dir results --output-dir analysis
+      - uses: actions/upload-artifact@v4
+        with:
+          name: humanoid-complete-analysis
+          path: robustness/analysis/
+          retention-days: 90

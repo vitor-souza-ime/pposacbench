@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "humanoid-locomotion-benchmark"
+version = "1.0.0"
+description = "Controlled PPO/SAC benchmark for robust and mechanically efficient humanoid locomotion"
+readme = "README.md"
+requires-python = ">=3.10,<3.12"
+license = {text = "MIT"}
+authors = [{name = "Anonymous Research Software Contributors"}]
+dependencies = [
+  "numpy==1.26.4", "pandas==2.2.3", "matplotlib==3.9.2", "scipy==1.14.1",
+  "PyYAML==6.0.2", "psutil==6.1.0", "gymnasium[mujoco]==0.29.1",
+  "mujoco==2.3.7", "stable-baselines3==2.3.2", "torch==2.2.2"
+]
+
+[project.optional-dependencies]
+test = ["pytest==8.3.4"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[project.scripts]
+humanoid-train = "humanoid_benchmark.training_cli:main"
+humanoid-run = "humanoid_benchmark.runner:main"
+humanoid-analyze = "humanoid_benchmark.analysis:main"
